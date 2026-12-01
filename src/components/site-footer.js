@@ -1,6 +1,6 @@
 /* الفوتر للصفحات العامة */
 import Link from "next/link";
-import { Languages, ShieldCheck } from "lucide-react";
+import { Languages } from "lucide-react";
 import Logo from "./logo";
 import { getDictionary } from "@/lib/i18n";
 
@@ -37,12 +37,7 @@ export default function SiteFooter({ lang }) {
           </div>
         </div>
 
-        <p className="flex gap-3 rounded-2xl border border-line bg-bg p-4 text-xs leading-6 text-muted">
-          <ShieldCheck size={16} className="mt-1 shrink-0 text-accent" />
-          {d.home.footerDisclaimer}
-        </p>
-
-        <div className="flex flex-col gap-3 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-line py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>{d.home.rights} · {f.made}</p>
           <Link href={`/${other}`} hrefLang={other} className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 transition hover:text-ink">
             <Languages size={14} /> {d.common.language}
