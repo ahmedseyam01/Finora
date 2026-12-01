@@ -1,6 +1,5 @@
 /* الفوتر للصفحات العامة */
 import Link from "next/link";
-import { Languages } from "lucide-react";
 import Logo from "./logo";
 import { getDictionary } from "@/lib/i18n";
 
@@ -8,7 +7,6 @@ export default function SiteFooter({ lang }) {
   const d = getDictionary(lang);
   const f = d.footer;
   const h = (p) => `/${lang}${p}`;
-  const other = lang === "ar" ? "en" : "ar";
   const columns = [
     { title: f.product, links: [[h("/market"), d.nav.market], [h("/advisor"), d.nav.advisor], [h("/dashboard"), d.nav.overview]] },
     { title: f.learn, links: [[h("") + "#features", d.nav.features], [h("") + "#faq", d.nav.faq], [h("/about"), d.nav.about]] },
@@ -39,9 +37,6 @@ export default function SiteFooter({ lang }) {
 
         <div className="flex flex-col gap-3 border-t border-line py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>{d.home.rights} · {f.made}</p>
-          <Link href={`/${other}`} hrefLang={other} className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 transition hover:text-ink">
-            <Languages size={14} /> {d.common.language}
-          </Link>
         </div>
       </div>
     </footer>
