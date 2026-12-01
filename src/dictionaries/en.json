@@ -444,5 +444,10 @@
     "title": "Page not found",
     "sub": "The link may have changed or the stock is not in the current dataset.",
     "back": "Back to home"
+  },
+  "footer": {
+    "product": "Product",
+    "learn": "Learn more",
+    "made": "Built in Egypt for Egyptian investors"
   }
 }
