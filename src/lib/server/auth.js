@@ -38,13 +38,13 @@ function getSecret() {
 }
 
 // ---------- توقيع البيانات ----------
-async function sign(payload) {
+export async function sign(payload) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const mac = crypto.createHmac("sha256", await getSecret()).update(body).digest("base64url");
   return `${body}.${mac}`;
 }
 
-async function unsign(token) {
+export async function unsign(token) {
   if (!token || !token.includes(".")) return null;
   const [body, mac] = token.split(".");
   const expected = crypto.createHmac("sha256", await getSecret()).update(body).digest("base64url");
@@ -180,9 +180,9 @@ export async function consumeQuestion(request) {
     return withDb((db) => {
       const u = db.users[user.email];
       if (u.questions?.month !== monthKey()) u.questions = { month: monthKey(), count: 0 };
-      if (u.questions.count >= USER_LIMIT) return { ok: false, left: 0, limit: USER_LIMIT };
+      if (u.questions.count >= USER_LIMIT) return { ok: false, left: 0, limit: USER_LIMIT, owner: `u:${u.email}` };
       u.questions.count += 1;
-      return { ok: true, left: USER_LIMIT - u.questions.count, limit: USER_LIMIT };
+      return { ok: true, left: USER_LIMIT - u.questions.count, limit: USER_LIMIT, owner: `u:${u.email}` };
     });
   }
   let gid = await guestId(request);
@@ -199,7 +199,15 @@ export async function consumeQuestion(request) {
     if (ip) db.ips[ip] = (db.ips[ip] || 0) + 1;
     return { ok: true, left: GUEST_LIMIT - (used + 1), limit: GUEST_LIMIT };
   });
-  return { ...result, newCookie };
+  return { ...result, newCookie, owner: `g:${gid}` };
+}
+
+// مين اللي بيطلب دلوقتي (حساب أو زائر)، علشان الـ token بتاع "اشرح أكتر" يشتغل لصاحبه بس
+export async function currentOwner(request) {
+  const user = await getSessionUser(request);
+  if (user) return `u:${user.email}`;
+  const gid = await guestId(request);
+  return gid ? `g:${gid}` : null;
 }
 
 export function setGuestCookie(request, response, value) {

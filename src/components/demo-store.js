@@ -81,15 +81,19 @@ export function DemoStoreProvider({ children }) {
           profile: { ...s.profile, ...patch, profileVersion: s.profile.profileVersion + 1, lastReviewed: new Date().toISOString().slice(0, 10) },
         })),
       markRead: (ids) => update((s) => ({ readNotifications: Array.from(new Set([...s.readNotifications, ...ids])) })),
-      // السيرفر هو اللي بيقرر لو فيه رصيد. بيرجّع true لو السؤال اتقبل
-      consumeQuestion: async () => {
+      // سؤال للمستشار: السيرفر بيخصم من الرصيد ويرد. بيبعت المعاملات والأهداف علشان الرد يتحسب منها
+      askAdvisor: async ({ question, depth, lang, followToken }) => {
         try {
-          const r = await fetch("/api/advisor/consume", { method: "POST" });
+          const r = await fetch("/api/advisor/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question, depth, lang, followToken, transactions: state.transactions, goals: state.goals }),
+          });
           const data = await r.json();
-          update({ quota: { left: data.left, limit: data.limit } });
-          return !!data.ok;
+          if (data.quota) update({ quota: data.quota });
+          return { ok: r.ok, ...data };
         } catch {
-          return false;
+          return { ok: false, error: "network" };
         }
       },
     }),
