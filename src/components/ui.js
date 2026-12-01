@@ -53,16 +53,6 @@ export function Pill({ children, className = "" }) {
   return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted ${className}`}>{children}</span>;
 }
 
-// علامة "بيانات توضيحية"
-export function DemoTag({ children }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-warn/30 bg-warn/10 px-2.5 py-1 text-[11px] font-semibold text-warn">
-      <span className="h-1.5 w-1.5 rounded-full bg-warn" aria-hidden="true" />
-      {children}
-    </span>
-  );
-}
-
 // شريط تقدم
 export function Progress({ value, className = "" }) {
   const pct = Math.max(0, Math.min(1, value)) * 100;

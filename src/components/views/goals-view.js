@@ -73,16 +73,22 @@ export default function GoalsView() {
         })}
       </section>
 
-      {goal && <GoalDetail key={goal.id} goal={goal} equity={p.equity} status={statusOf(goal)} updateGoal={updateGoal} deleteGoal={deleteGoal} canDelete={goals.length > 1} />}
+      {goal && <GoalDetail key={goal.id} goal={goal} equity={p.equity} statusOf={statusOf} updateGoal={updateGoal} deleteGoal={deleteGoal} canDelete={goals.length > 1} />}
     </div>
   );
 }
 
-function GoalDetail({ goal, equity, status: s, updateGoal, deleteGoal, canDelete }) {
+function GoalDetail({ goal: saved, equity, statusOf, updateGoal, deleteGoal, canDelete }) {
   const { t, lang } = useI18n();
+  // السيناريو بيتغير في نسخة مؤقتة، ومش بيتحفظ في الهدف غير لما المستخدم يدوس "حفظ"
+  const [goal, setDraft] = useState(saved);
+  const s = statusOf(goal);
+  const KEYS = ["target", "monthly", "allocation", "annualReturn", "targetDate"];
+  const dirty = KEYS.some((k) => goal[k] !== saved[k]);
   const current = equity * goal.allocation;
   const path = useMemo(() => goalPath(current, goal.monthly, goal.annualReturn, s.months), [current, goal.monthly, goal.annualReturn, s.months]);
-  const set = (k) => (e) => updateGoal(goal.id, { [k]: k === "targetDate" ? e.target.value : Number(e.target.value) });
+  const set = (k) => (e) => setDraft((g) => ({ ...g, [k]: k === "targetDate" ? e.target.value : Number(e.target.value) }));
+  const saveDraft = () => updateGoal(saved.id, Object.fromEntries(KEYS.map((k) => [k, goal[k]])));
 
   return (
     <section className="grid gap-4 xl:grid-cols-[1fr_400px]">
@@ -129,6 +135,15 @@ function GoalDetail({ goal, equity, status: s, updateGoal, deleteGoal, canDelete
             <input type="date" className="input" value={goal.targetDate} min={TODAY} onChange={set("targetDate")} />
           </label>
         </div>
+        {dirty && (
+          <div className="mt-5 rounded-xl border border-line bg-surface-2 p-3">
+            <p className="text-sm text-muted">{t("goals.draftNote")}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" onClick={saveDraft} className="btn btn-primary">{t("goals.saveDraft")}</button>
+              <button type="button" onClick={() => setDraft(saved)} className="btn btn-ghost">{t("goals.discardDraft")}</button>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -18,8 +18,7 @@ import { stockMetrics, goalStatus, FORMULA_VERSION } from "@/lib/finance";
 import { fmtMoney, fmtPct, fmtNumber, fmtDate } from "@/lib/format";
 import { LogoMark } from "../logo";
 
-const GUEST_LIMIT = 2;
-const USER_LIMIT = 20;
+// الحد (سؤالين للزائر، 20 في الشهر للمسجل) متحدد ومتعدّ على السيرفر: src/lib/server/auth.js
 const TICKERS = getAllStocks().map((s) => s.ticker);
 const L = (lang, ar, en) => (lang === "ar" ? ar : en);
 
@@ -107,15 +106,16 @@ function answer(question, { lang, depth, portfolio, goals }) {
 
 export default function AdvisorView() {
   const { t, lang, href } = useI18n();
-  const { user, guestQuestions, userQuestions, consumeQuestion, goals } = useStore();
+  const { user, quota, consumeQuestion, goals } = useStore();
   const portfolio = usePortfolio();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const endRef = useRef(null);
 
-  const left = user ? USER_LIMIT - userQuestions : GUEST_LIMIT - guestQuestions;
-  const blocked = left <= 0;
+  // لحد ما السيرفر يرد بالرصيد مانعرضش رقم، ولما يرد هو اللي بيقرر
+  const left = quota?.left ?? null;
+  const blocked = left !== null && left <= 0;
 
   // لو جاي من صفحة سهم: /advisor?q=COMI
   useEffect(() => {
@@ -126,12 +126,16 @@ export default function AdvisorView() {
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [messages, busy]);
 
-  const ask = (question, depth = "short", countIt = true) => {
+  const ask = async (question, depth = "short", countIt = true) => {
     if (!question.trim() || busy || blocked) return;
-    if (countIt) consumeQuestion();
+    setBusy(true);
+    // السيرفر لازم يوافق الأول، ولو الرصيد خلص مفيش رد
+    if (countIt && !(await consumeQuestion())) {
+      setBusy(false);
+      return;
+    }
     setMessages((m) => [...m, { role: "user", text: question }]);
     setInput("");
-    setBusy(true);
     setTimeout(() => {
       const res = answer(question, { lang, depth, portfolio, goals });
       setMessages((m) => [...m, { role: "assistant", text: res.text || t("advisor.fallback"), sources: res.sources, question, depth, fallback: !res.text }]);
@@ -198,7 +202,7 @@ export default function AdvisorView() {
               </button>
             </form>
           )}
-          <p className="mt-2 text-xs text-muted">{user ? t("advisor.userLeft", { n: Math.max(0, left) }) : t("advisor.guestLeft", { n: Math.max(0, left) })} · {t("common.academic")}</p>
+          <p className="mt-2 text-xs text-muted">{left !== null && <>{user ? t("advisor.userLeft", { n: left }) : t("advisor.guestLeft", { n: left })} · </>}{t("common.academic")}</p>
         </div>
       </section>
     </div>

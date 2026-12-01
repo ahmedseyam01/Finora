@@ -136,21 +136,6 @@ body {
   html { scroll-behavior: auto; }
 }
 
-/* شبكة خفيفة في خلفية الصفحة الرئيسية */
-.grid-bg {
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 70%);
-}
-
-.glow {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, transparent), transparent);
-}
-
-.scrollbar-thin { scrollbar-width: thin; }
-
 /* سكرول أفقي من غير شريط ظاهر (بيتسحب بالصباع أو بعجلة الماوس مع Shift) */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

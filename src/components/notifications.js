@@ -13,7 +13,7 @@ const ITEMS = [
 
 export default function Notifications() {
   const { t } = useI18n();
-  const { readNotifications, markRead } = useStore();
+  const { user, readNotifications, markRead } = useStore();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const unread = ITEMS.filter((i) => !readNotifications.includes(i.id)).length;
@@ -26,6 +26,9 @@ export default function Notifications() {
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("keydown", onKey); };
   }, [open]);
+
+  // الإشعارات خاصة بحساب المستخدم، فالزائر مش بيشوفها
+  if (!user) return null;
 
   return (
     <div className="relative" ref={ref}>

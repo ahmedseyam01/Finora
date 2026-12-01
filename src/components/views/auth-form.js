@@ -1,8 +1,8 @@
 "use client";
 /*
-  تسجيل الدخول / إنشاء حساب (شكل فقط حالياً)
-  لما الـ backend يجهز: ابعتوا البيانات لـ POST /api/auth/login أو /api/auth/register
-  والسيرفر يرجّع cookie آمن (httpOnly). مفيش أي باسورد بيتحفظ في المتصفح.
+  تسجيل الدخول / إنشاء حساب
+  البيانات بتروح لـ POST /api/auth/login أو /api/auth/register
+  والسيرفر بيرجّع cookie آمن (httpOnly). مفيش أي باسورد بيتحفظ في المتصفح.
 */
 import { useState } from "react";
 import Link from "next/link";
@@ -21,14 +21,32 @@ export default function AuthForm({ mode }) {
   const [password, setPassword] = useState("");
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const isRegister = mode === "register";
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 8) return setError(t("auth.invalid"));
-    // نسخة تجريبية: بنحفظ الاسم والإيميل بس (مش الباسورد)
-    signIn({ name: name || email.split("@")[0], email });
-    router.push(href(isRegister ? "/profile" : "/dashboard"));
+    setError("");
+    setBusy(true);
+    try {
+      const r = await fetch(isRegister ? "/api/auth/register" : "/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(isRegister ? { name, email, password, consent } : { email, password }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setError(t(`auth.errors.${data.error}`) === `auth.errors.${data.error}` ? t("auth.errors.server") : t(`auth.errors.${data.error}`));
+        return;
+      }
+      signIn(data);
+      router.push(href(isRegister ? "/profile" : "/dashboard"));
+    } catch {
+      setError(t("auth.errors.server"));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -66,7 +84,7 @@ export default function AuthForm({ mode }) {
           )}
         </div>
         {error && <p role="alert" className="mt-4 rounded-xl border border-down/30 bg-down/10 p-3 text-sm text-down">{error}</p>}
-        <button type="submit" disabled={isRegister && !consent} className="btn btn-primary mt-6 h-12 w-full text-base">{t(isRegister ? "auth.submitRegister" : "auth.submitLogin")}</button>
+        <button type="submit" disabled={busy || (isRegister && !consent)} className="btn btn-primary mt-6 h-12 w-full text-base">{t(isRegister ? "auth.submitRegister" : "auth.submitLogin")}</button>
         <p className="mt-5 text-center text-sm text-muted">
           {t(isRegister ? "auth.haveAccount" : "auth.noAccount")}{" "}
           <Link href={href(isRegister ? "/login" : "/register")} className="font-semibold text-accent">{t(isRegister ? "nav.login" : "nav.register")}</Link>

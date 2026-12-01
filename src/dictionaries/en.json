@@ -41,8 +41,6 @@
   },
   "common": {
     "egp": "EGP",
-    "demoData": "Illustrative data · not live prices",
-    "demoShort": "Illustrative data",
     "dataAsOf": "Data as of {date}",
     "source": "Source",
     "details": "Details",
@@ -70,7 +68,6 @@
     "points": "pts"
   },
   "home": {
-    "badge": "Graduation project · pilot",
     "title1": "Invest in the Egyptian market",
     "title2": "understanding every number.",
     "subtitle": "Finora brings stock analysis, portfolio tracking and your financial goals together, and explains every suggestion: why, based on what, and with which risks.",
@@ -144,6 +141,7 @@
   },
   "dashboard": {
     "hello": "Welcome back, {name}",
+    "helloGuest": "Welcome",
     "title1": "Your investments,",
     "title2": "in clearer focus.",
     "sub": "Understand the market and connect your decisions to what you want to achieve.",
@@ -219,7 +217,6 @@
       "divYield": "Annual cash dividend divided by the price."
     },
     "analysis": "Finora analysis",
-    "analysisMock": "UI preview · the AI model will be added later",
     "suggestion": "Suggestion",
     "action": {
       "consider": "Worth considering",
@@ -321,6 +318,9 @@
     },
     "scenario": "Try a scenario",
     "scenarioSub": "Change the contribution, return or date and the plan recalculates.",
+    "draftNote": "These changes aren't saved yet. Your current plan stays the same until you save.",
+    "saveDraft": "Save as plan",
+    "discardDraft": "Back to current plan",
     "path": "Projected path",
     "newGoal": "New goal",
     "name": "Goal name",
@@ -333,7 +333,6 @@
     "sub": "Ask about your portfolio, goals or any stock. Answers use your recorded data and cite their sources.",
     "placeholder": "Type your question…",
     "send": "Send",
-    "mock": "Demo mode: answers are scripted until the project's own AI model is added.",
     "suggested": "Suggested questions",
     "p1": "How is my portfolio doing versus my deposits?",
     "p2": "Am I on track for my first home?",
@@ -370,7 +369,8 @@
     "medium": "Medium",
     "high": "High",
     "quizTitle": "Risk tolerance questionnaire",
-    "quizSub": "Version risk-q-v1 · your answers and the result are shown openly",
+    "quizSub": "Your answers and the result are shown openly",
+    "riskScale": "0–5 low · 6–9 medium · 10–12 high",
     "q1": "If your portfolio fell 20% in a month, what would you do?",
     "q1a": ["Sell everything", "Sell some", "Wait", "Buy more"],
     "q2": "When might you need this money?",
@@ -398,11 +398,18 @@
     "submitRegister": "Create account",
     "noAccount": "No account?",
     "haveAccount": "Have an account?",
-    "demoNote": "Demo version: any details work and nothing is sent to a server.",
     "consent": "I agree to the privacy notice (v1.0) and understand suggestions are not investment advice.",
     "side1": "Analysis of every stock with source and date",
     "side2": "Gains separated from your deposits",
     "side3": "Goals with a clear monthly plan",
+    "errors": {
+      "exists": "This email already has an account. Sign in instead.",
+      "wrong": "Wrong email or password.",
+      "tooMany": "Too many failed attempts. Wait 15 minutes and try again.",
+      "invalid": "Enter a valid email and a password of at least 8 characters.",
+      "consent": "You need to accept the privacy notice to continue.",
+      "server": "Something went wrong. Please try again."
+    },
     "invalid": "Enter a valid email and a password of at least 8 characters."
   },
   "about": {

@@ -12,7 +12,7 @@ import { Info, ArrowUpRight, Star } from "lucide-react";
 import { useI18n } from "../i18n-client";
 import { useStore } from "../demo-store";
 import { usePortfolio } from "@/lib/portfolio-hooks";
-import { getAllStocks, getCandles, getIndex, SECTORS, DEMO_PROFILE } from "@/lib/demo-data";
+import { getAllStocks, getCandles, getIndex, SECTORS } from "@/lib/demo-data";
 import { goalStatus } from "@/lib/finance";
 import { fmtMoney, fmtNumber, fmtPct, fmtDate, toneOf, fmtSigned } from "@/lib/format";
 import { Change, Sparkline, Progress, Pill } from "../ui";
@@ -40,7 +40,6 @@ export default function DashboardView() {
     today: TODAY,
   });
   const topSector = p.allocation.find((a) => a.sector !== "cash");
-  const name = user?.name || DEMO_PROFILE.name[lang];
   const rows = tab === "market" ? STOCKS.slice(0, 8) : STOCKS.filter((s) => watchlist.includes(s.ticker));
 
   return (
@@ -48,7 +47,7 @@ export default function DashboardView() {
       {/* العنوان */}
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-muted">{t("dashboard.hello", { name })}</p>
+          <p className="text-sm text-muted">{user?.name ? t("dashboard.hello", { name: user.name }) : t("dashboard.helloGuest")}</p>
           <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">
             {t("dashboard.title1")} <span className="text-accent">{t("dashboard.title2")}</span>
           </h1>

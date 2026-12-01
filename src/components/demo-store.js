@@ -1,9 +1,9 @@
 "use client";
 /*
-  مخزن البيانات التجريبي (Demo store)
-  ====================================
-  لحد ما الـ backend (FastAPI) يتوصل، بيانات المستخدم بتتحفظ في localStorage في المتصفح.
-  لما الـ API يجهز: غيّروا الدوال اللي هنا (addTransaction, signIn...) علشان تعمل fetch للسيرفر.
+  مخزن بيانات المستخدم
+  ====================
+  - الحساب وعداد أسئلة المستشار على السيرفر (/api/session، /api/auth/*، /api/advisor/consume)
+  - المعاملات والأهداف وقائمة المتابعة لسه في localStorage لحد ما الـ backend (FastAPI) يتوصل
 */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { DEMO_GOALS, DEMO_PROFILE, getDemoTransactions } from "@/lib/demo-data";
@@ -13,14 +13,13 @@ const StoreContext = createContext(null);
 
 function initialState() {
   return {
-    user: null, // null = زائر. بعد تسجيل الدخول: { name, email }
+    user: null, // null = زائر. بعد تسجيل الدخول: { name, email } (جاي من السيرفر)
+    quota: null, // { left, limit } رصيد أسئلة المستشار (جاي من السيرفر)
     transactions: getDemoTransactions(),
     goals: DEMO_GOALS,
     profile: DEMO_PROFILE,
     watchlist: ["COMI", "FWRY", "TMGH", "ETEL"],
     readNotifications: [],
-    guestQuestions: 0, // الزائر مسموح له بسؤالين بس (UR-11)
-    userQuestions: 0, // المستخدم المسجل 20 سؤال في الشهر
   };
 }
 
@@ -32,17 +31,26 @@ export function DemoStoreProvider({ children }) {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- تحميل البيانات المحفوظة مرة واحدة
-      if (saved) setState((s) => ({ ...s, ...saved }));
+      if (saved) {
+        // الحساب والعداد مش بيتقروا من المتصفح أبداً، السيرفر هو المرجع
+        const { user, quota, guestQuestions, userQuestions, ...rest } = saved;
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- تحميل البيانات المحفوظة مرة واحدة
+        setState((s) => ({ ...s, ...rest }));
+      }
     } catch {}
-    setReady(true);  
+    setReady(true);
+    fetch("/api/session", { cache: "no-store" })
+      .then((r) => r.json())
+      .then(({ user, quota }) => setState((s) => ({ ...s, user, quota })))
+      .catch(() => {});
   }, []);
 
   // حفظ أي تغيير
   useEffect(() => {
     if (!ready) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      const { user, quota, ...rest } = state;
+      localStorage.setItem(KEY, JSON.stringify(rest));
     } catch {}
   }, [state, ready]);
 
@@ -52,8 +60,12 @@ export function DemoStoreProvider({ children }) {
     () => ({
       ...state,
       ready,
-      signIn: (user) => update({ user }),
-      signOut: () => update({ user: null }),
+      // بعد ما السيرفر يقبل الدخول/التسجيل
+      signIn: ({ user, quota }) => update({ user, quota }),
+      signOut: async () => {
+        const data = await fetch("/api/auth/logout", { method: "POST" }).then((r) => r.json()).catch(() => ({ quota: null }));
+        update({ user: null, quota: data.quota });
+      },
       addTransaction: (tx) => update((s) => ({ transactions: [...s.transactions, { ...tx, id: `t${Date.now()}` }] })),
       deleteTransaction: (id) => update((s) => ({ transactions: s.transactions.filter((t) => t.id !== id) })),
       resetDemo: () => setState((s) => ({ ...initialState(), user: s.user })),
@@ -69,7 +81,17 @@ export function DemoStoreProvider({ children }) {
           profile: { ...s.profile, ...patch, profileVersion: s.profile.profileVersion + 1, lastReviewed: new Date().toISOString().slice(0, 10) },
         })),
       markRead: (ids) => update((s) => ({ readNotifications: Array.from(new Set([...s.readNotifications, ...ids])) })),
-      consumeQuestion: () => update((s) => (s.user ? { userQuestions: s.userQuestions + 1 } : { guestQuestions: s.guestQuestions + 1 })),
+      // السيرفر هو اللي بيقرر لو فيه رصيد. بيرجّع true لو السؤال اتقبل
+      consumeQuestion: async () => {
+        try {
+          const r = await fetch("/api/advisor/consume", { method: "POST" });
+          const data = await r.json();
+          update({ quota: { left: data.left, limit: data.limit } });
+          return !!data.ok;
+        } catch {
+          return false;
+        }
+      },
     }),
     [state, ready, update]
   );

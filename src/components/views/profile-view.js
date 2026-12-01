@@ -9,7 +9,7 @@ import { useState } from "react";
 import { ShieldCheck, Save, CalendarClock } from "lucide-react";
 import { useI18n } from "../i18n-client";
 import { useStore } from "../demo-store";
-import { RISK_QUESTIONNAIRE_VERSION, riskLevelFromScore } from "@/lib/finance";
+import { riskLevelFromScore } from "@/lib/finance";
 import { fmtDate, fmtMoney } from "@/lib/format";
 import { Pill } from "../ui";
 
@@ -100,7 +100,7 @@ export default function ProfileView() {
                 <span key={k} className={`h-2 rounded-full ${k === level ? "bg-accent" : "bg-line"}`} />
               ))}
             </div>
-            <p className="num mt-2 text-[11px] text-muted" dir="ltr">{RISK_QUESTIONNAIRE_VERSION} · 0–5 low · 6–9 medium · 10–12 high</p>
+            <p className="mt-2 text-xs text-muted">{t("profile.riskScale")}</p>
           </div>
         </div>
       </section>
