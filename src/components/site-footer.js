@@ -35,7 +35,7 @@ export default function SiteFooter({ lang }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-line py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-t border-line py-6 text-center text-xs text-muted">
           <p>{d.home.rights} · {f.made}</p>
         </div>
       </div>
