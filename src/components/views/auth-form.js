@@ -53,7 +53,7 @@ export default function AuthForm({ mode }) {
     <div className="mx-auto grid max-w-[1100px] gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center">
       <div className="hidden lg:block">
         <LogoMark className="h-14 w-14" />
-        <h2 className="mt-6 text-4xl font-bold leading-tight">{t("home.title1")} <span className="block text-accent">{t("home.title2")}</span></h2>
+        <h2 className="mt-6 text-4xl font-bold leading-tight">{t("auth.sideTitle")}</h2>
         <ul className="mt-8 space-y-4 text-lg">
           {["side1", "side2", "side3"].map((k) => (
             <li key={k} className="flex items-center gap-3"><CheckCircle2 className="text-accent" size={22} /> {t(`auth.${k}`)}</li>
@@ -67,14 +67,14 @@ export default function AuthForm({ mode }) {
         <div className="mt-6 grid gap-4">
           {isRegister && (
             <Field icon={User} label={t("auth.name")}>
-              <input className="input" style={{ paddingInlineStart: 40 }} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+              <input className="input" style={{ paddingInlineStart: 40 }} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={t("auth.namePh")} />
             </Field>
           )}
           <Field icon={Mail} label={t("auth.email")}>
-            <input className="input" style={{ paddingInlineStart: 40 }} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+            <input className="input" style={{ paddingInlineStart: 40 }} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder={t("auth.emailPh")} required />
           </Field>
           <Field icon={Lock} label={t("auth.password")} hint={isRegister ? t("auth.passwordHint") : null}>
-            <input className="input" style={{ paddingInlineStart: 40 }} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={isRegister ? "new-password" : "current-password"} required minLength={8} />
+            <input className="input" style={{ paddingInlineStart: 40 }} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={isRegister ? "new-password" : "current-password"} placeholder={t(isRegister ? "auth.passwordNewPh" : "auth.passwordPh")} required minLength={8} />
           </Field>
           {isRegister && (
             <label className="flex items-start gap-3 text-sm leading-6 text-muted">
