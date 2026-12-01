@@ -5,7 +5,7 @@
     ومش بيخصم، بس بيشتغل طول ما لسه فيه رصيد
 */
 import { NextResponse } from "next/server";
-import { consumeQuestion, currentOwner, getQuota, setGuestCookie, sign, unsign } from "@/lib/server/auth";
+import { consumeQuestion, currentOwner, getQuota, getSessionUser, getUserData, setGuestCookie, sign, unsign } from "@/lib/server/auth";
 import { buildAnswer } from "@/lib/server/advisor";
 
 const FOLLOW_HOURS = 2;
@@ -37,7 +37,10 @@ export async function POST(request) {
     }
   }
 
-  const { text, sources } = buildAnswer({ question, depth, lang, transactions: body.transactions, goals: body.goals });
+  // المسجل: الرد بيتحسب من البيانات المحفوظة في حسابه، مش من اللي المتصفح بعته
+  const user = await getSessionUser(request);
+  const source = user ? await getUserData(user.email) : body;
+  const { text, sources } = buildAnswer({ question, depth, lang, transactions: source.transactions, goals: source.goals });
   const followToken = text ? await sign({ kind: "follow", q: question, owner, exp: Date.now() + FOLLOW_HOURS * 3600e3 }) : null;
   const res = NextResponse.json({ text, sources, quota, followToken, depth });
   setGuestCookie(request, res, newCookie);

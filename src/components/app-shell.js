@@ -28,6 +28,7 @@ const NAV2 = [
 
 export default function AppShell({ children, ticker }) {
   const { t, href } = useI18n();
+  const { ready } = useStore();
   const pathname = usePathname() || "";
   const rest = pathname.replace(/^\/(ar|en)/, "");
   const isActive = (item) => (item.match || [item.path]).some((p) => rest.startsWith(p));
@@ -105,7 +106,16 @@ export default function AppShell({ children, ticker }) {
       </header>
 
       <main id="main" className="mx-auto max-w-[1400px] px-4 pb-16 pt-6 sm:px-6">
-        {children}
+        {/* الصفحات بتستنى لحد ما بيانات الحساب (أو المتصفح) تتحمل، علشان ماتبدأش بقيم افتراضية */}
+        {ready ? children : (
+          <div className="grid gap-4" role="status" aria-label={t("common.loading")}>
+            <div className="h-10 w-56 animate-pulse rounded-xl bg-surface-2" />
+            <div className="grid gap-4 md:grid-cols-3">
+              {[0, 1, 2].map((i) => <div key={i} className="h-32 animate-pulse rounded-2xl bg-surface-2" />)}
+            </div>
+            <div className="h-72 animate-pulse rounded-2xl bg-surface-2" />
+          </div>
+        )}
       </main>
     </div>
   );

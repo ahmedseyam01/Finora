@@ -9,6 +9,7 @@
 import { getAllStocks, getStock, getCandles, SECTORS, DATA_AS_OF } from "@/lib/demo-data";
 import { stockMetrics, goalStatus, portfolioSummary, FORMULA_VERSION } from "@/lib/finance";
 import { fmtMoney, fmtPct, fmtNumber, fmtDate } from "@/lib/format";
+import { cleanGoals, cleanTransactions } from "./validate";
 
 const TICKERS = getAllStocks().map((s) => s.ticker);
 const L = (lang, ar, en) => (lang === "ar" ? ar : en);
@@ -95,34 +96,6 @@ function answer(question, { lang, depth, portfolio, goals }) {
   }
 
   return { text: null, sources: [] };
-}
-
-// ---------- تنظيف البيانات اللي جاية من المتصفح ----------
-const TX_TYPES = new Set(["deposit", "withdrawal", "buy", "sell"]);
-const num = (v, min = 0, max = 1e12) => (Number.isFinite(+v) ? Math.min(max, Math.max(min, +v)) : 0);
-const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
-
-function cleanTransactions(list) {
-  if (!Array.isArray(list)) return [];
-  return list.slice(0, 2000).flatMap((t) => {
-    if (!t || !TX_TYPES.has(t.type) || !isDate(t.date)) return [];
-    const out = { id: String(t.id || "").slice(0, 40), type: t.type, date: t.date };
-    if (t.ticker != null) {
-      if (!TICKERS.includes(t.ticker)) return [];
-      out.ticker = t.ticker;
-    }
-    for (const k of ["quantity", "price", "fees", "amount"]) if (t[k] != null) out[k] = num(t[k]);
-    return [out];
-  });
-}
-
-function cleanGoals(list) {
-  if (!Array.isArray(list)) return [];
-  return list.slice(0, 20).flatMap((g) => {
-    if (!g || !isDate(g.targetDate)) return [];
-    const name = { ar: String(g.name?.ar || "").slice(0, 60), en: String(g.name?.en || "").slice(0, 60) };
-    return [{ name, target: num(g.target, 1), monthly: num(g.monthly), allocation: num(g.allocation, 0, 1), annualReturn: num(g.annualReturn, 0, 1), targetDate: g.targetDate }];
-  });
 }
 
 export function buildAnswer({ question, depth, lang, transactions, goals }) {

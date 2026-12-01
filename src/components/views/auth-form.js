@@ -14,7 +14,7 @@ import { LogoMark } from "../logo";
 
 export default function AuthForm({ mode }) {
   const { t, href } = useI18n();
-  const { signIn } = useStore();
+  const { signIn, guestData } = useStore();
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -33,14 +33,14 @@ export default function AuthForm({ mode }) {
       const r = await fetch(isRegister ? "/api/auth/register" : "/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(isRegister ? { name, email, password, consent } : { email, password }),
+        body: JSON.stringify(isRegister ? { name, email, password, consent, data: guestData() } : { email, password }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
         setError(t(`auth.errors.${data.error}`) === `auth.errors.${data.error}` ? t("auth.errors.server") : t(`auth.errors.${data.error}`));
         return;
       }
-      signIn(data);
+      await signIn(data);
       router.push(href(isRegister ? "/profile" : "/dashboard"));
     } catch {
       setError(t("auth.errors.server"));

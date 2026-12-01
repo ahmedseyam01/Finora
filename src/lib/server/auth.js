@@ -116,11 +116,12 @@ export function endSession(response) {
 }
 
 // ---------- الحسابات ----------
-export async function createUser({ name, email, password }) {
+export async function createUser({ name, email, password, data }) {
   const { salt, hash } = await hashPassword(password);
   return withDb((db) => {
     if (db.users[email]) return { error: "exists" };
-    const u = { name, email, salt, hash, sessionVersion: 1, createdAt: new Date().toISOString(), questions: { month: monthKey(), count: 0 } };
+    // data = بيانات الزائر اللي كانت في المتصفح (بعد التنظيف)، علشان مايضيعش شغله لما يعمل حساب
+    const u = { name, email, salt, hash, sessionVersion: 1, createdAt: new Date().toISOString(), questions: { month: monthKey(), count: 0 }, data: data || {} };
     db.users[email] = u;
     return { user: u };
   });
@@ -134,6 +135,22 @@ export async function verifyUser(email, password) {
     return null;
   }
   return (await checkPassword(password, u)) ? u : null;
+}
+
+// ---------- بيانات الحساب (المعاملات، الأهداف، الملف، المتابعة) ----------
+export async function getUserData(email) {
+  const db = await readDb();
+  return db.users[email]?.data || {};
+}
+
+// بيدمج الحقول اللي اتبعتت بس (المعاملات مثلاً) من غير ما يمسح الباقي
+export function saveUserData(email, patch) {
+  return withDb((db) => {
+    const u = db.users[email];
+    if (!u) return null;
+    u.data = { ...(u.data || {}), ...patch, updatedAt: new Date().toISOString() };
+    return u.data;
+  });
 }
 
 // ---------- محاولات الدخول الغلط (في الذاكرة) ----------

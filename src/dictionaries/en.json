@@ -40,6 +40,7 @@
     "account": "Account"
   },
   "common": {
+    "loading": "Loading",
     "egp": "EGP",
     "dataAsOf": "Data as of {date}",
     "source": "Source",
