@@ -230,13 +230,13 @@ export default async function HomePage({ params }) {
             </div>
           </div>
         </div>
-        <div className="card p-6 sm:p-8">
+        <div className="card flex flex-col p-6 sm:p-8">
           <h2 className="text-2xl font-bold">{h.statusTitle}</h2>
-          <ul className="mt-6 space-y-4">
+          <ul className="mt-6 grid flex-1 content-between gap-x-4 gap-y-3 sm:grid-cols-[max-content_1fr]">
             {["supported", "contradicted", "unverified", "mixed"].map((s) => (
-              <li key={s} className="flex flex-wrap items-start gap-3">
+              <li key={s} className="grid justify-items-start gap-2 border-b border-line pb-3 last:border-0 last:pb-0 sm:col-span-2 sm:grid-cols-subgrid sm:items-center">
                 <StatusBadge status={s} label={d.status[s]} />
-                <span className="flex-1 leading-7 text-muted">{d.status[`${s}D`]}</span>
+                <span className="leading-7 text-muted">{d.status[`${s}D`]}</span>
               </li>
             ))}
           </ul>
