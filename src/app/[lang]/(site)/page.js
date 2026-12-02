@@ -94,7 +94,7 @@ export default async function HomePage({ params }) {
       <section>
         <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-20">
           <div>
-            <h1 className="text-[clamp(2.2rem,5vw,3.6rem)] font-bold leading-[1.12] tracking-tight text-balance">
+            <h1 className={`${lang === "en" ? "text-[clamp(2.1rem,4.4vw,3.25rem)] leading-[1.1]" : "text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.12]"} font-bold tracking-tight text-balance`}>
               {h.title1}
               <span className="block text-accent">{h.title2}</span>
             </h1>
@@ -103,23 +103,23 @@ export default async function HomePage({ params }) {
               <Link href={href("/register")} className="btn btn-primary h-12 px-6 text-base">{h.ctaPrimary} <Arrow size={18} /></Link>
               <Link href={href("/advisor")} className="btn btn-ghost h-12 px-6 text-base">{h.ctaSecondary}</Link>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
-              <li className="flex items-center gap-2"><Check size={16} className="text-accent" />{h.trust1}</li>
-              <li className="flex items-center gap-2"><Check size={16} className="text-accent" />{h.trust2}</li>
-              <li className="flex items-center gap-2"><Check size={16} className="text-accent" />{h.trust3}</li>
+            <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2.5 border-t border-line pt-6 text-sm text-muted">
+              <li className="flex items-center gap-2 whitespace-nowrap"><Check size={16} className="shrink-0 text-accent" />{h.trust1}</li>
+              <li className="flex items-center gap-2 whitespace-nowrap"><Check size={16} className="shrink-0 text-accent" />{h.trust2}</li>
+              <li className="flex items-center gap-2 whitespace-nowrap"><Check size={16} className="shrink-0 text-accent" />{h.trust3}</li>
             </ul>
           </div>
 
           {/* معاينة المنتج */}
           <div className="relative">
             <div className="card relative overflow-hidden p-5 shadow-[0_30px_80px_-30px_rgba(0,0,0,.5)] sm:p-6">
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col-reverse gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div>
                   <p className="text-sm text-muted">{h.previewPortfolio}</p>
-                  <p className="mt-1 text-3xl font-bold sm:text-4xl"><span className="num">{fmtNumber(last.value)}</span> <span className="text-base font-medium text-muted">{d.common.egp}</span></p>
+                  <p className="mt-1 whitespace-nowrap text-3xl font-bold sm:text-4xl"><span className="num">{fmtNumber(last.value)}</span> <span className="text-base font-medium text-muted">{d.common.egp}</span></p>
                   <p className="mt-1 text-sm"><Change pct={last.value / last.contributions - 1} /></p>
                 </div>
-                <span className="text-xs text-muted">{fmtDate(idx.dataAsOf, lang)}</span>
+                <span className="whitespace-nowrap text-xs text-muted">{fmtDate(idx.dataAsOf, lang)}</span>
               </div>
               <div className="mt-4 h-40"><HeroChart values={history.slice(-180).map((p) => p.value)} /></div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
