@@ -9,6 +9,9 @@ import { getDictionary, translate, SITE_URL } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
 import StockView from "@/components/views/stock-view";
 
+// أي سهم مش في القائمة => 404 حقيقي (مش صفحة "غير موجود" بكود 200)
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getAllTickers().map((ticker) => ({ ticker }));
 }
